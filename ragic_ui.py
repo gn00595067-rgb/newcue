@@ -320,10 +320,15 @@ def render_new_customer(key_prefix="newcust", expanded=False):
         with c3:
             d.承辦人 = st.text_input("承辦人（客戶窗口）*", key=k("contact"))
             d.職稱 = st.text_input("職稱", key=k("title"))
-            d.專線分機 = st.text_input("專線分機 *", key=k("phone"))
+            d.專線分機 = st.text_input("專線分機 *", key=k("phone"), placeholder="例：02-2396-3000 #305")
             d.電子郵件 = st.text_input("電子郵件", key=k("email"))
         with c4:
             d.帳款聯絡人 = st.text_input("帳款聯絡人 *", key=k("ar"))
+            # Ragic 帳款聯絡人另有必填「專線/分機2」（12-01 業務回報：漏送 → 被拒且訊息看不出是哪一個）
+            if st.checkbox("帳款聯絡人電話同承辦人", value=True, key=k("ar_same")):
+                d.帳款專線分機 = d.專線分機
+            else:
+                d.帳款專線分機 = st.text_input("帳款聯絡人專線分機 *", key=k("ar_phone"), placeholder="例：02-2396-3000 #305")
             d.通訊地址 = st.text_input("通訊地址 *", key=k("addr"))
             dc1, dc2 = st.columns(2)
             _close = dc1.date_input("每月結帳日 *", value=None, key=k("close"))

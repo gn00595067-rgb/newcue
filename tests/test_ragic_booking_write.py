@@ -243,3 +243,13 @@ def test_submit_full_order_stops_on_cue_failure(monkeypatch):
     out = rw.submit_full_order(order, apply_cue=True, 起走日期="2026/10/01")
     assert out["ok"] is False and out["order_rid"] == ""
     assert "CUE" in out["error"]
+
+
+def test_customer_帳款聯絡人電話必送():
+    """12-01 業務回報：Ragic 客戶表有兩個必填「專線/分機」，漏送帳款聯絡人的（1002587）→ 被拒。"""
+    d = CustomerDraft(客戶名稱="新客戶", 專線分機="02-77202880#282", 帳款專線分機="02-77202880#282")
+    for p in (rf.customer_payload_json(d), rf.build_customer_payload(d)):
+        assert p[rf.CustomerWriteF.專線分機] == "02-77202880#282"
+        assert p["1002587"] == "02-77202880#282"
+    assert any(m.startswith("帳款專線分機") for m in rf.missing_required_customer(CustomerDraft())["blocking"])
+    assert not any(m.startswith("帳款專線分機") for m in rf.missing_required_customer(d)["blocking"])
